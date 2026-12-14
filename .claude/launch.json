@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "orbit-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
+      "port": 5173
+    },
+    {
+      "name": "orbit-backend",
+      "runtimeExecutable": "./pocketbase.exe",
+      "runtimeArgs": ["serve", "--http=127.0.0.1:8090"],
+      "port": 8090,
+      "autoPort": false
+    }
+  ]
+}

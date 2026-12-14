@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface: #ffffff;
+  --color-danger: #bf192b;
+  --color-success: #14713b;
+
+  /* Aquilyn coral */
+  --color-brand-50: #fef4ef;
+  --color-brand-100: #fde7dc;
+  --color-brand-200: #fbc9b3;
+  --color-brand-300: #f8a988;
+  --color-brand-400: #f4855e;
+  --color-brand-500: #f16334;
+  --color-brand-600: #d94e20;
+  --color-brand-700: #b43d18;
+  --color-brand-800: #8f3013;
+  --color-brand-900: #75280f;
+}
+
+body {
+  @apply bg-neutral-100 text-neutral-900 font-sans antialiased;
+}
+
+/* ===========================================================================
+   Docs — the document surface
+   The editing and reading views share `.doc-body`, so what you type is exactly
+   what the reader (and the PDF) gets.
+   ========================================================================= */
+
+/* the grey desk the page sits on */
+.doc-canvas { @apply -mx-4 bg-neutral-200/60 px-4 py-6 lg:-mx-6 lg:px-6; }
+
+/* the sheet itself — A4-ish proportions, real margins */
+.doc-page {
+  @apply mx-auto w-full max-w-[820px] rounded-sm bg-surface px-6 py-10 shadow-md sm:px-16 sm:py-14;
+  min-height: 60vh;
+}
+
+/* --- long-form typography ------------------------------------------------ */
+.doc-body { @apply text-[15px] leading-relaxed text-neutral-800; }
+.doc-body h1 { @apply mt-7 mb-2 font-display text-3xl font-semibold text-neutral-900 first:mt-0; }
+.doc-body h2 { @apply mt-7 mb-2 font-display text-2xl font-semibold text-neutral-900 first:mt-0; }
+.doc-body h3 { @apply mt-6 mb-1.5 font-display text-lg font-semibold text-brand-800 first:mt-0; }
+.doc-body h4 { @apply mt-5 mb-1 text-base font-semibold text-neutral-700 first:mt-0; }
+.doc-body p { @apply my-2.5; }
+.doc-body ul { @apply my-2.5 list-disc space-y-1 pl-6; }
+.doc-body ol { @apply my-2.5 list-decimal space-y-1 pl-6; }
+.doc-body li > p { @apply my-0; }
+.doc-body a { @apply text-brand-700 underline; }
+.doc-body blockquote { @apply my-4 border-l-4 border-brand-300 py-1 pl-4 italic text-neutral-600; }
+.doc-body code { @apply rounded bg-neutral-100 px-1 py-0.5 font-mono text-[0.9em]; }
+.doc-body pre { @apply my-4 overflow-x-auto rounded-lg bg-[#171717] p-4 text-sm text-[#f5f5f5]; }
+.doc-body pre code { @apply bg-transparent p-0 text-inherit; }
+.doc-body hr { @apply my-8 border-neutral-300; }
+.doc-body img { @apply my-4 h-auto max-w-full rounded-md; }
+.doc-body mark { @apply rounded-sm px-0.5; }
+
+/* checklists */
+.doc-body ul[data-type="taskList"] { @apply my-2.5 list-none space-y-1 pl-1; }
+.doc-body ul[data-type="taskList"] li { @apply flex items-start gap-2; }
+.doc-body ul[data-type="taskList"] li > label { @apply mt-1 shrink-0; }
+.doc-body ul[data-type="taskList"] input[type="checkbox"] { @apply accent-brand-500; }
+.doc-body ul[data-type="taskList"] li[data-checked="true"] > div { @apply text-neutral-400 line-through; }
+
+/* tables */
+.doc-body table { @apply my-4 w-full table-fixed border-collapse text-sm; }
+.doc-body th,
+.doc-body td { @apply relative border border-neutral-300 px-2.5 py-1.5 align-top; }
+.doc-body th { @apply bg-brand-50 text-left font-semibold text-brand-900; }
+.doc-body .selectedCell::after {
+  @apply pointer-events-none absolute inset-0 bg-brand-200/40;
+  content: "";
+}
+.doc-body .column-resize-handle {
+  @apply pointer-events-none absolute -bottom-px -right-0.5 -top-px w-1 bg-brand-400;
+}
+.doc-editor .tableWrapper { @apply overflow-x-auto; }
+.doc-editor.resize-cursor { cursor: col-resize; }
+
+/* super table — the calculating one */
+.super-table-wrap { @apply my-4; }
+.doc-body .super-table { @apply my-0 w-full table-fixed border-collapse text-sm; }
+.doc-body .super-table th,
+.doc-body .super-table td { @apply border border-neutral-300 p-0 align-middle; }
+.doc-body .super-table thead th { @apply bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500; }
+.doc-body .super-table tbody tr:hover { @apply bg-neutral-50/60; }
+.doc-body .super-table tfoot td { @apply border-t-2 border-t-brand-300 bg-brand-50/50 text-right; }
+/* row/column delete buttons stay out of the way until you're on the row */
+.super-table .st-kill { @apply opacity-0 transition-opacity; }
+.super-table tr:hover .st-kill,
+.super-table th:hover .st-kill { @apply opacity-100; }
+
+/* editor niceties */
+.doc-page.ProseMirror:focus { outline: none; }
+.doc-page .ProseMirror-selectednode { @apply outline-2 outline-brand-400; }
+
+/* ===========================================================================
+   Print / Save-as-PDF — workspace letterhead
+   `.print-only` blocks are invisible on screen and appear on paper. Background
+   fills are forced with print-color-adjust so the brand rule survives Chrome's
+   default "no background graphics" setting.
+   ========================================================================= */
+.print-only { display: none; }
+
+@media print {
+  @page { margin: 16mm 14mm; }
+
+  body { @apply bg-surface; }
+  .no-print, nav, header, aside { display: none !important; }
+  main { padding: 0 !important; }
+
+  .print-only { display: block !important; }
+
+  /* the sheet loses its screen chrome — the paper *is* the page */
+  .doc-canvas { @apply m-0 bg-surface p-0; }
+  .print-area,
+  .doc-page {
+    @apply m-0 max-w-none rounded-none border-0 p-0 shadow-none;
+    min-height: 0;
+  }
+
+  /* --- letterhead (first page) ------------------------------------------
+     Renders a coral masthead, the workspace mark and
+     entity name on the left, statutory details on the right. Every fill is
+     marked print-color-adjust so it survives Chrome's default of dropping
+     background graphics — without that the whole thing prints white. */
+  /* The printed stationery bleeds this band off the paper edge. A browser
+     can't: Chrome clips anything outside the page box, so a negative margin
+     here means the band simply doesn't print. It sits inside the margin
+     instead — same masthead, just not run to the edge. */
+  .lh-band {
+    display: flex !important;
+    align-items: stretch;
+    height: 11mm;
+    margin-bottom: 6mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .lh-band-block {
+    width: 13mm;
+    background: #f9541b;
+  }
+  .lh-band-sweep {
+    flex: 1;
+    margin-left: 22mm;
+    background: #f9541b;
+    border-bottom-left-radius: 11mm;
+  }
+
+  .doc-letterhead {
+    display: flex !important;
+    @apply items-start justify-between gap-6 pb-3;
+    border-bottom: 0.75pt solid #d4d4d4;
+  }
+  .lh-identity { display: flex !important; @apply min-w-0 items-center gap-3; }
+  .doc-letterhead img { height: 16mm; max-width: 37mm; object-fit: contain; }
+  .lh-name {
+    @apply font-display font-bold leading-[1.05] text-neutral-900;
+    font-size: 19pt;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .lh-llpin { @apply mt-1 text-[8pt] text-neutral-600; }
+  .lh-registry {
+    @apply max-w-[78mm] text-right text-[8.5pt] leading-snug text-neutral-800;
+  }
+  .lh-registry p { @apply m-0 mb-1 last:mb-0; }
+  .lh-registry strong { @apply font-bold text-neutral-900; }
+
+  /* --- title block ------------------------------------------------------- */
+  .doc-titleblock { @apply pb-3 pt-5; }
+  .doc-titleblock h1 { @apply font-display text-[22pt] font-semibold leading-tight text-neutral-900; }
+  .doc-titleblock .tb-summary { @apply mt-1 text-[10.5pt] italic text-neutral-600; }
+  .doc-titleblock .tb-meta {
+    @apply mt-2.5 border-t border-neutral-300 pt-1.5 text-[8.5pt] uppercase tracking-wide text-neutral-500;
+  }
+
+  /* --- footer -----------------------------------------------------------
+     Deliberately in the normal flow, not `position: fixed`. Chrome places
+     fixed elements against the page box rather than the margin, so a "running"
+     footer lands on top of the body text from page two onward. One footer at
+     the end of the document is the only overlap-proof option. */
+  .doc-printfoot {
+    display: block !important;
+    margin-top: 12mm;
+    break-inside: avoid;
+    @apply border-t border-neutral-300 pt-1.5;
+  }
+  .pf-contact {
+    display: flex !important;
+    @apply items-center justify-center gap-5 text-[8.5pt] font-medium text-neutral-800;
+  }
+  /* coral bullet between the three contact details */
+  .pf-contact span + span::before {
+    content: "";
+    display: inline-block;
+    width: 3.5pt;
+    height: 3.5pt;
+    margin-right: 12pt;
+    vertical-align: middle;
+    border-radius: 999px;
+    background: #f9541b;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .pf-note {
+    display: flex !important;
+    @apply mt-1 items-center justify-between text-[7pt] text-neutral-400;
+  }
+
+  /* --- body on paper ----------------------------------------------------- */
+  .doc-body { @apply text-[10.5pt] leading-normal text-black; }
+  .doc-body a { @apply text-neutral-900 underline; }
+  .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 { break-after: avoid; }
+  .doc-body h2 { @apply text-[15pt]; }
+  .doc-body h3 { @apply text-[12pt] text-brand-800; }
+  .doc-body p, .doc-body li, .doc-body blockquote { break-inside: avoid; }
+  .doc-body img { break-inside: avoid; max-height: 110mm; object-fit: contain; }
+  .doc-body table, .doc-body pre { break-inside: avoid; }
+  .doc-body th {
+    @apply bg-brand-50 text-brand-900;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .doc-body .super-table td,
+  .doc-body .super-table th { @apply px-2 py-1; }
+  .doc-body .super-table tfoot td {
+    @apply bg-brand-50 text-right font-semibold text-brand-900;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .st-actions, .st-kill { display: none !important; }
+  .doc-body mark {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .doc-body pre {
+    @apply border border-neutral-300 bg-neutral-100 text-neutral-900;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* TipTap brief editor content */
+.tiptap-body .tiptap {
+  outline: none;
+  min-height: 7rem;
+}
+.tiptap-body h2 {
+  @apply mt-3 mb-1 font-display text-base font-semibold first:mt-0;
+}
+.tiptap-body h3 {
+  @apply mt-3 mb-1 text-sm font-semibold text-brand-800 first:mt-0;
+}
+.tiptap-body p {
+  @apply my-1;
+}
+.tiptap-body ul {
+  @apply my-1 list-disc pl-5;
+}
+.tiptap-body ol {
+  @apply my-1 list-decimal pl-5;
+}
+.tiptap-body a {
+  @apply text-brand-700 underline;
+}
+
+/* Theme tokens are screen-only: exported/printed docs keep their white paper
+   and original ink, even when the workspace appears dark on screen. */
+@media screen {
+  :root[data-orbit-theme] {
+    color-scheme: light;
+    --color-neutral-400: #737373;
+    --color-neutral-500: #6b6b6b;
+    --color-brand-500: #bf441d;
+    --color-brand-600: #ab3918;
+  }
+
+  :root[data-orbit-theme="dark"] {
+    color-scheme: dark;
+    --color-surface: #1b1e24;
+    --color-neutral-50: #22262e;
+    --color-neutral-100: #14161b;
+    --color-neutral-200: #333944;
+    --color-neutral-300: #616a79;
+    --color-neutral-400: #a1aaba;
+    --color-neutral-500: #b1b9c8;
+    --color-neutral-600: #bbc4d2;
+    --color-neutral-700: #cbd3e1;
+    --color-neutral-800: #e1e6ee;
+    --color-neutral-900: #f4f6fa;
+    --color-neutral-950: #ffffff;
+    --color-brand-50: #35251f;
+    --color-brand-100: #492d24;
+    --color-brand-200: #624034;
+    --color-brand-300: #a95c42;
+    --color-brand-500: #c24821;
+    --color-brand-600: #a93c1a;
+    --color-brand-700: #ffad93;
+    --color-brand-800: #ffc0ad;
+    --color-brand-900: #ffdbce;
+    --color-danger: #ff99a2;
+    --color-success: #86e1a8;
+    --color-amber-50: #302719;
+    --color-amber-100: #3c2f1a;
+    --color-amber-200: #614c26;
+    --color-amber-300: #8f6b30;
+    --color-amber-700: #ffd080;
+    --color-amber-800: #ffdaa0;
+    --color-amber-900: #ffe4b7;
+    --color-blue-100: #20324c;
+    --color-blue-700: #a7caff;
+    --color-green-50: #1a2b22;
+    --color-green-100: #233a2c;
+    --color-green-700: #9ee9b7;
+    --color-red-50: #361f26;
+    --color-red-100: #47252d;
+    --color-red-700: #ffabb3;
+    --color-sky-100: #1d3444;
+    --color-sky-700: #9bdaff;
+    --color-teal-100: #173830;
+    --color-teal-700: #9de8d8;
+    --color-violet-100: #342848;
+    --color-violet-700: #d9bbff;
+  }
+
+  .orbit-workspace :focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
+  }
+
+  .orbit-mobile-nav { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .orbit-mobile-sheet {
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 3.75rem);
+    max-height: min(65dvh, 26rem);
+  }
+}

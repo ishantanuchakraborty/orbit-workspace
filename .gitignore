@@ -1,0 +1,15 @@
+# PocketBase data — lives on a persistent volume in production, never in git
+pb_data/
+
+# local PocketBase binary
+pocketbase
+pocketbase.exe
+*.zip
+
+# frontend (Phase 1+)
+node_modules/
+dist/
+# the built app, assembled into the image at deploy time
+pb_public/
+.env
+.env.local

@@ -1,0 +1,20 @@
+{
+  "name": "orbit-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Orbit as an MCP server — read the pipeline, write copy, pull reports from Claude or ChatGPT",
+  "bin": {
+    "orbit-mcp": "index.mjs",
+    "orbit-mcp-remote": "remote.mjs"
+  },
+  "main": "index.mjs",
+  "scripts": {
+    "start": "node index.mjs",
+    "start:remote": "node remote.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "pocketbase": "^0.28.0"
+  }
+}
